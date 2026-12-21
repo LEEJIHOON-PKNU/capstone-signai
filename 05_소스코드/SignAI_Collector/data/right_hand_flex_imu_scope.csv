@@ -1,0 +1,16 @@
+label,category,priority,target_session_count,description,model_fit,technical_judgement,distinguishability_score,ver1_sensor_fit_mean,hand_detection_mean,scope_note
+idle,시스템제어,0,15,휴지 상태: 수어가 아닌 기준 상태,system_control,direct_collection_required,,,,system control label
+transition,시스템제어,0,10,수어 동작 사이의 전환 동작,system_control,direct_collection_required,,,,system control label
+end,시스템제어,0,10,수어 종료 신호: 단어 경계와 오출력 방지,system_control,direct_collection_required,,,,system control label
+위험,응급/안전,1,10,응급/안전 상황에서 즉시 전달해야 하는 생존형 표현,적합,기술검토,0.7322,0.8606,0.9135,right-hand flex/IMU reduced active scope
+응급,응급/안전,1,10,응급/안전 상황에서 즉시 전달해야 하는 생존형 표현,적합,기술검토,0.6988,0.7828,0.7875,right-hand flex/IMU reduced active scope
+신고,응급/안전,1,10,응급/안전 상황에서 즉시 전달해야 하는 생존형 표현,적합,기술검토,0.6815,0.6907,1.0,right-hand flex/IMU reduced active scope
+감사합니다,인사/관계,1,10,인사·감사·사과·자기소개에 필요한 기본 사회 표현,적합,기술검토,0.7318,0.8143,0.775,right-hand flex/IMU reduced active scope
+나,대명사,1,10,대화 주체를 지정하는 기본 대명사 표현,적합,기술검토,0.7422,0.8401,0.8889,right-hand flex/IMU reduced active scope
+당신,대명사,1,10,대화 주체를 지정하는 기본 대명사 표현,적합,기술검토,0.7293,0.7974,0.7963,right-hand flex/IMU reduced active scope
+열,의료/신체,1,10,병원·약국·통증 설명에 필요한 의료 핵심 표현,적합,기술검토,0.7191,0.812,0.9722,right-hand flex/IMU reduced active scope
+아프다,의료/신체,1,10,병원·약국·통증 설명에 필요한 의료 핵심 표현,적합,기술검토,0.7083,0.7759,0.7455,right-hand flex/IMU reduced active scope
+병원,의료/신체,1,10,병원·약국·통증 설명에 필요한 의료 핵심 표현,적합,기술검토,0.6595,0.6749,1.0,right-hand flex/IMU reduced active scope
+약국,의료/신체,1,10,병원·약국·통증 설명에 필요한 의료 핵심 표현,적합,기술검토,0.712,0.7839,0.7581,right-hand flex/IMU reduced active scope
+자다,핵심동작,2,10,일상 문장을 만들기 위한 핵심 동작 표현,적합,기술검토,0.7587,0.888,1.0,right-hand flex/IMU reduced active scope
+오늘,시간표현,2,10,약속·상황 설명에 필요한 기본 시간 표현,적합,기술검토,0.7489,0.8464,0.9625,right-hand flex/IMU reduced active scope

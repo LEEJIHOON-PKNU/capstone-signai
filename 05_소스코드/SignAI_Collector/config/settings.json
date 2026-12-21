@@ -1,0 +1,11 @@
+{
+  "baud_rate": 115200,
+  "save_dir": "D:\\SignAI_Collector\\dataset",
+  "duration_seconds": 5,
+  "min_rows": 50,
+  "countdown_seconds": 3,
+  "auto_save_quality_warnings": false,
+  "posture": "stand",
+  "webhook_url": "",
+  "webhook_token": ""
+}

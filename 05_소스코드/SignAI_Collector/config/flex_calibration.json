@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "enabled": false,
+  "source": "glove_check_diagnostic_only",
+  "updated_at": "2026-06-04T13:51:54",
+  "target_min": 0.0,
+  "target_max": 4095.0,
+  "min_span": 30.0,
+  "channels": {
+    "L_F1": {
+      "raw_min": 0.0,
+      "raw_max": 1526.0,
+      "span": 1526.0,
+      "invert": false
+    },
+    "L_F2": {
+      "raw_min": 650.0,
+      "raw_max": 1778.0,
+      "span": 1128.0,
+      "invert": false
+    },
+    "L_F3": {
+      "raw_min": 0.0,
+      "raw_max": 594.0,
+      "span": 594.0,
+      "invert": false
+    },
+    "L_F4": {
+      "raw_min": 0.0,
+      "raw_max": 949.0,
+      "span": 949.0,
+      "invert": false
+    },
+    "L_F5": {
+      "raw_min": 1103.0,
+      "raw_max": 1904.0,
+      "span": 801.0,
+      "invert": false
+    },
+    "R_F1": {
+      "raw_min": 1373.0,
+      "raw_max": 1639.0,
+      "span": 266.0,
+      "invert": false
+    },
+    "R_F2": {
+      "raw_min": 1214.0,
+      "raw_max": 1599.0,
+      "span": 385.0,
+      "invert": false
+    },
+    "R_F3": {
+      "raw_min": 1239.0,
+      "raw_max": 1677.0,
+      "span": 438.0,
+      "invert": false
+    },
+    "R_F4": {
+      "raw_min": 3753.0,
+      "raw_max": 4041.0,
+      "span": 288.0,
+      "invert": false
+    },
+    "R_F5": {
+      "raw_min": 1158.0,
+      "raw_max": 1899.0,
+      "span": 741.0,
+      "invert": false
+    }
+  }
+}

@@ -1,0 +1,2 @@
+# SignAI team dataset collector only
+pyserial>=3.5
