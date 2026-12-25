@@ -1,126 +1,85 @@
-# SignAI — 웨어러블 한국수어 통역 글러브
+# SignAI Collector — 한국수어 데이터 수집·학습·추론 도구
 
-> 정보융합대학 전자공학전공 캡스톤디자인 (이지훈, 박정우, 박지석 / 지도교수 정완영)
+> 국립부경대학교 정보융합대학 전자공학전공 캡스톤디자인 (이지훈, 박정우, 박지석 / 지도교수 정완영)
 
-웨어러블 글러브로 한국수어(KSL)를 인식하고, 한국어로 음성 번역해주는 의사소통 보조 시스템.
+## 한눈에 보기
 
-현재 Windows 수집/학습 profile은 오른손 USB 통합 스트림에서 양손 모듈의 유효 센서값을 사용한다. 모델 입력은 왼손 IMU 9개, 왼손 유효 flex 4개(`L_F1`, `L_F2`, `L_F4`, `L_F5`), 오른손 IMU 9개, 오른손 flex 5개(`R_F1..R_F5`)의 27개 feature이며, 현재 고정값으로 확인된 `L_F3`와 양손 배터리 값은 학습에서 제외한다. 초기 학습용 활성 수집 라벨은 15개, 총 목표 세션은 155개로 제한한다.
+- **역할**: 양손 센서 글러브로 한국수어(KSL) 고빈도 단어와 지화(손가락 자모 수어, fingerspelling)를 인식하고, 한국어 문장·음성으로 합성하는 의사소통 보조 시스템
+- **운용 범위**: 의료·일상 시연 도메인 한정 (비수지 신호와 공간 문법은 글러브 측정 대상에서 제외하고 문맥 번역으로 보완)
+- **데이터 스트림**: 오른손 장갑 USB Serial 통합 스트림으로 양손 30채널 수신 → 유효 **27개 피처** 학습·추론
+- **초기 수집 목표**: 활성 라벨 **15개** ([`data/labels_priority.csv`](data/labels_priority.csv)), 총 **155세션**
 
-> 본 시스템은 **고빈도 단어 인식 + 한국어 문장 합성 보조 도구**이다. 비수지 신호(표정, 머리 기울임 등)와 공간 문법은 글러브로 측정 불가하므로 처리하지 않는다. "통역기"라는 명칭은 유지하되, 캡스톤 시연 환경에서의 의료/일상 도메인 한정 사용을 전제로 한다.
+## 빠른 실행 (Windows)
 
-## 빠른 시작
+통합 런처 하나로 수집부터 시연 점검까지 실행합니다.
 
-### Windows 수집
 ```bat
 D:\SignAI_Collector\SignAI_Tools.bat
 ```
 
-권장 순서:
-1. 메뉴 1번: 데이터 수집 웹 앱 시작
-2. Chrome에서 `http://127.0.0.1:9321/` 열기
-3. 수집자 선택, 양손 장갑 점검, 라벨별 CSV 저장
-4. 메뉴 3번: 남은 수집 계획 확인
-5. 메뉴 4번: 수집 CSV 검증
+### 1) 데이터 수집
+1. **메뉴 `1`**: 데이터 수집 웹 앱 시작 후 Chrome에서 `http://127.0.0.1:9321/` 접속
+2. 수집자 선택 → 양손 장갑 손가락 점검 → 라벨별 CSV 녹화·저장
+3. **메뉴 `3`**: 남은 수집 계획 확인 / **메뉴 `4`**: 수집된 CSV 품질 검증
 
-### 학습 / 실행
-```bat
-D:\SignAI_Collector\SignAI_Tools.bat
-```
+### 2) 모델 학습 및 서버 실행
+1. **메뉴 `7`**: 학습 가상환경 준비 (`Setup_Training_Env.bat`)
+2. **메뉴 `8`**: 양손 모델 학습 (`Train_Both_Hands_Model.bat` — 15개 활성 라벨의 `target_session_count` 충족 여부 선검사, `Train_Right_Hand_Model.bat`은 호환용 래퍼)
+3. **메뉴 `9`**: 모델 산출물 검증 (`Validate_Model_Artifacts.bat`)
+4. **메뉴 `A`**: 추론 서버 실행 (`Run_Model_Server.bat`, 기본 주소 `http://127.0.0.1:9221`)
+5. **메뉴 `B`**: 시연 직전 전체 점검 (`--require-model`)
 
-권장 순서:
-1. 메뉴 7번: 학습 환경 준비
-2. 메뉴 8번: 양손 모델 학습
-3. 메뉴 9번: 모델 산출물 검증
-4. 메뉴 A번: 학습 모델 서버 실행
-5. 메뉴 B번: 시연 준비 점검(`--require-model`)
+### 핵심 경로 및 환경변수
+- **주요 경로**: 데이터셋 `D:\SignAI_Collector\dataset` | 모델 `D:\Ver1\model` | 리포트 `D:\Ver1\reports` | 학습 `D:\Ver1\python\train.py` | 서버 `D:\Ver1\python\server.py`
+- **서버 기본 임계값** (실행 전 환경변수로 덮어쓰기 가능): `MOTION_THRESHOLD=0.0`, `CONFIDENCE_THRESHOLD=0.60`, `CONSISTENCY_FRAMES=2`
 
-직접 실행할 때의 핵심 경로:
-- CSV 데이터셋: `D:\SignAI_Collector\dataset`
-- 모델 산출물: `D:\Ver1\model`
-- 학습 리포트: `D:\Ver1\reports`
-- 학습 스크립트: `D:\Ver1\python\train.py`
-- 추론 서버: `D:\Ver1\python\server.py`
+## 센서 27개 입력 구조 및 추론 모드
 
-모델 서버 배치 파일은 초기 소규모 데이터셋에서 인식이 막히지 않도록 기본값을 `MOTION_THRESHOLD=0.0`, `CONFIDENCE_THRESHOLD=0.60`, `CONSISTENCY_FRAMES=2`로 둔다. 필요하면 실행 전 환경변수로 덮어쓸 수 있다.
+### 프레임 포맷 (원본 30 floats → 학습·추론 27 features)
+원본 시리얼 프레임은 `L_Ax..L_Mz, L_F1..L_F5, L_Bat, R_Ax..R_Mz, R_F1..R_F5, R_Bat` 고정 30열이며, `DEFAULT_USE_INDICES = [0..8, 9, 10, 12, 13, 15..28]`만 모델에 입력합니다.
 
-`Train_Both_Hands_Model.bat`은 현재 활성 라벨 15개의 `target_session_count`가 모두 채워졌는지 먼저 검사한다. `Train_Right_Hand_Model.bat`은 호환용 wrapper로 남겨두었다. 부분 수집 데이터로 학습하면 모델 산출물은 만들어질 수 있어도 누락 라벨을 인식할 수 없으므로, 실제 시연용 학습은 수집 계획을 완료한 뒤 실행한다.
-
-## 프로젝트 구조
-
-```
-.
-├── 소스 코드/                    # 캡스톤I 제출 원본 (보존, 수정 금지)
-│   ├── SignAI_데이터수집         # ipynb (확장자 없음)
-│   ├── SignAI_머신러닝
-│   ├── SignAI_서버
-│   └── SignAI_앱
-├── 파이썬/                          # 캡스톤II 작업 디렉터리
-│   ├── data_collector.py         # 시리얼 데이터 수집 (배치 모드 + 품질 검사)
-│   ├── train.py                  # LSTM 학습 (classification | embedding)
-│   ├── server.py                 # Flask 추론 + Gemini 번역 + 지화 합성
-│   ├── hangul_compose.py         # 자모 → 완성형 한글 합성
-│   ├── requirements.txt
-│   └── 테스트/
-│       └── test_hangul_compose.py
-├── 데이터/
-│   └── labels_priority.csv       # 현재 활성 15개 라벨
-├── 문서/
-│   ├── 하드웨어_설계_가이드.md
-│   ├── 수어사전_영상분석_파이프라인.md
-│   └── LLM_최종_수어선정_기준.md
-├── AGENTS.md                     # 작업자용 저장소 가이드
-├── .env.example                  # 환경변수 템플릿
-└── README.md
-```
-
-## 30-feature 데이터 포맷
-
-각 프레임은 양손 30 floats 고정 순서:
-```
-L_Ax, L_Ay, L_Az, L_Gx, L_Gy, L_Gz, L_Mx, L_My, L_Mz,
-L_F1..L_F5, L_Bat,
-R_Ax, R_Ay, R_Az, R_Gx, R_Gy, R_Gz, R_Mx, R_My, R_Mz,
-R_F1..R_F5, R_Bat
-```
-
-현재 학습/추론은 `DEFAULT_USE_INDICES = [0..8, 9, 10, 12, 13, 15..28]`을 사용한다. 즉 왼손 IMU 9개, 왼손 유효 flex 4개, 오른손 IMU 9개, 오른손 flex 5개, 총 **27 입력 features**이다. `L_F3`는 현재 왼손 모듈에서 고정 0으로 확인되어 학습에서는 제외하고 진단 화면에만 표시한다. flex 값은 기본적으로 raw ADC 스케일을 유지한다.
-
-## 추론 모드
-
-| 모드 | 산출물 | 추론 방식 | 새 사용자 대응 |
+| 구분 | 채널 (인덱스) | 피처 수 | 비고 |
 |---|---|---|---|
-| `softmax` (캡스톤I) | `lstm_sign_model.keras` | argmax(softmax) | 재학습 필요 |
-| `embedding` (캡스톤II) | `lstm_sign_model.keras` + `class_prototypes.npy` | nearest prototype (cosine) | 캘리브레이션으로 shift vector 적용 (재학습 X) |
+| 왼손 IMU | `L_Ax..L_Mz` (`0..8`) | 9 | 3축 가속도·자이로·지자기 |
+| 왼손 Flex | `L_F1, L_F2, L_F4, L_F5` (`9, 10, 12, 13`) | 4 | `L_F3`(`11`)는 고정 0 확인으로 학습 제외(진단만 표시) |
+| 오른손 IMU | `R_Ax..R_Mz` (`15..23`) | 9 | 3축 가속도·자이로·지자기 |
+| 오른손 Flex | `R_F1..R_F5` (`24..28`) | 5 | 기본 raw ADC 스케일 유지 |
+| 제외 채널 | `L_F3`(`11`), `L_Bat`(`14`), `R_Bat`(`29`) | 제외 (3) | **총 27개 유효 피처 사용** |
 
-서버는 `INFERENCE_MODE` 환경변수로 두 모드 모두 지원.
+### 추론 모드 (`INFERENCE_MODE` 환경변수)
 
-## 지화(指話, fingerspelling) 지원
+| 모드 | 필수 산출물 | 추론 방식 | 신규 사용자 대응 |
+|---|---|---|---|
+| `softmax` (캡스톤 I) | `lstm_sign_model.keras` | `argmax(softmax)` | 재학습 필요 |
+| `embedding` (캡스톤 II) | `lstm_sign_model.keras` + `class_prototypes.npy` | Nearest prototype (cosine) | 캘리브레이션 shift vector 적용 (재학습 불필요) |
 
-라벨 prefix `fs_*` (예: `fs_ㄱ`, `fs_ㅏ`, `fs_END`)로 한글 자모 단위 인식.
-- 사용자가 자모를 순차적으로 수어함
-- 시스템이 자모 시퀀스를 누적
-- `fs_END` 신호 시 자모를 완성형 한글로 합성하여 단어 buffer로 commit
-- Gemini 번역 시 합성된 단어가 일반 단어와 함께 입력됨
+### 지화(손가락 자모 수어, fingerspelling) 합성
+- `fs_*` 접두사 라벨(`fs_ㄱ`, `fs_ㅏ`, `fs_END` 등)로 기본 24자모(자음 14 + 모음 10) 인식
+- 입력된 자모를 누적하다가 `fs_END` 신호 시 완성형 한글(복합 모음·복합 받침 자동 결합)로 합성해 Gemini 번역 버퍼에 전달
 
-지원 자모: 자음 14 + 모음 10 = 기본 24개. 복합 모음(ㅘ, ㅝ 등)과 복합 받침(ㄺ, ㅄ 등)은 자모 단위 입력 → 합성기가 자동 결합.
+## 폴더 구조
 
-## 캡스톤II 로드맵 (2026-04 ~ 2026-06)
+```text
+SignAI_Collector/
+├── SignAI_Tools.bat          # 수집·점검·학습·서버 통합 실행 메뉴 (및 개별 *.bat)
+├── python/                   # 시리얼 수집기(data_collector.py), 웹 수집 마법사, Flex 모니터
+├── firmware/                 # 양손 ESP-NOW + USB Serial 통합 장갑 펌웨어
+├── tools/                    # CSV·모델 검증, 수집 현황 요약, 장갑 진단·복구 스크립트
+├── data/                     # 활성 15개 라벨(labels_priority.csv) 및 수집 계획 CSV
+├── config/                   # 수집 설정(settings.json) 및 Flex 보정 테이블
+├── dataset/                  # 수집된 학습용 세션 CSV 및 실행 로그
+├── reports/                  # 라벨별 수집 현황 및 센서 범위 리포트
+└── docs/                     # 팀 데이터 수집 가이드, 부트로더 복구, 수어 분류 문서
+```
 
-- **4월**: 하드웨어 재조립 (플렉스 센서 수리 + 고정 구조 개선), 라벨 우선순위 데이터 수집 시작
-- **5월**: 임베딩 모델 학습 + 캘리브레이션 API + 앱 캘리브레이션 UI
-- **6월**: 시연 도메인(의료/일상) 데이터 보강, 지화 모드 통합, 최종 시연
+> 학습·추론 본체 스크립트(`train.py`, `server.py`, `hangul_compose.py`)와 모델 산출물은 시연 PC의 `D:\Ver1\` 경로와 연동됩니다.
 
-자세한 내용은 `AGENTS.md` 및 `문서/하드웨어_설계_가이드.md`.
+## 한계 및 보안 주의사항
 
-## 알려진 한계
+### 알려진 한계
+- **비수지 신호·공간 문법 미지원**: 표정·머리 기울임(의문문·존대·강조) 및 공간 문법은 글러브로 측정할 수 없어 Gemini 문맥 추론으로 보정합니다.
+- **사용자 편차 및 어휘 범위**: 손 크기·착용 위치 차이는 캘리브레이션으로 보완하며, 의료·일상 약 150~200단어와 지화 24자모로 범위를 한정합니다.
 
-- **비수지 신호(표정·머리 기울임) 처리 불가**: 의문문/평서문 구분, 문법적 존대, 강조 등은 시스템이 인식하지 못함. Gemini가 문맥 추론으로 보정.
-- **공간 문법 미지원**: KSL의 공간 대명사·방향성 동사를 단일 단어로만 인식.
-- **사용자별 일반화**: 손 크기·장갑 위치·동작 습관 차이로 신규 사용자 인식률 저하 → 캘리브레이션으로 부분 보완 (캡스톤II).
-- **어휘 범위**: 의료 + 일상 ~150-200 단어 + 지화 24자모로 한정.
-
-## 보안
-
-- API 키(`GOOGLE_API_KEY`)는 `.env`로만 관리. 코드/이미지/PDF에 포함 금지.
-- 서버 ↔ 앱 간 `SIGNAI_API_TOKEN` Bearer 인증 권장.
-- 시연 환경 외에서 서버를 공개망에 노출 금지 (`SIGNAI_ALLOWED_IPS`로 IP 화이트리스트 권장).
+### 보안 주의사항
+- **API 키 분리**: `GOOGLE_API_KEY`는 `.env`로만 관리하며 코드·이미지·발표 자료에 절대 포함하지 않습니다.
+- **접근 제어**: 서버-앱 간 `SIGNAI_API_TOKEN` Bearer 인증을 사용하고, 공개망 노출을 피하며 `SIGNAI_ALLOWED_IPS` 화이트리스트 적용을 권장합니다.
